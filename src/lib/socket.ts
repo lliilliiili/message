@@ -66,7 +66,9 @@ export class SocketService {
         this.socket = null;
       }
       
-      console.log('[Debug] Socket 選項: 直接連接 ws://10.16.60.36:3001/chat，使用 ws_ticket 認證');
+      const wsUrl = process.env.NEXT_PUBLIC_WS_URL || 'ws://10.16.60.36:3001';
+
+      console.log(`[Debug] Socket 選項: 直接連接 ${wsUrl}，使用 ws_ticket 認證`);
       
       // 🔍 啟用 socket.io-client 低階除錯（可在 DevTools Console 看到詳細 frame）
       if (typeof window !== 'undefined') {
@@ -75,7 +77,7 @@ export class SocketService {
       }
       
       // 🔍 直接連接到 WebSocket 伺服器
-      this.socket = io('ws://10.16.60.36:3001', {
+      this.socket = io(wsUrl, {
         //path: '/chat',  // ← 如果後端使用 io.of('/chat') namespace，保留此行
         transports: ['websocket'],
         query: {

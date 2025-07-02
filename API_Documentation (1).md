@@ -3,7 +3,8 @@
 ## 概述
 本文檔列出所有後端 API Gateway 的可用端點，包括 HTTP API 和 WebSocket 事件。所有回應都遵循標準化的格式。
 
-**基礎 URL**: `http://10.16.60.36:3000` (開發環境)
+**基礎 URL**: API URL 由環境變數 `NEXT_PUBLIC_API_URL` 控制。在開發環境中，預設為 `http://10.16.60.36:3000`。
+**WebSocket URL**: WebSocket URL 由環境變數 `NEXT_PUBLIC_WS_URL` 控制。在開發環境中，預設為 `ws://10.16.60.36:3001`。
 **標準回應格式**:
 ```json
 {

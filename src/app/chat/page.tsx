@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { invoke } from '@tauri-apps/api/core';
 import { PaperClipIcon, PaperAirplaneIcon, MagnifyingGlassIcon, XMarkIcon, PhoneIcon, VideoCameraIcon, UserGroupIcon, ArrowLeftIcon, ChatBubbleLeftIcon, ClipboardDocumentIcon, CheckIcon } from '@heroicons/react/24/outline';
 import { SidebarDemo } from '@/components/SideBarAndSetting/sidebar';
 import { chatService } from '@/lib/chat';
@@ -95,6 +96,17 @@ export default function ChatPage() {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const msgSearchInputRef = useRef<HTMLInputElement>(null);
 
+  useEffect(() => {
+    const resizeWindow = async () => {
+      try {
+        await invoke('resize_and_center_window', { width: 1200, height: 800 });
+      } catch (e) {
+        console.error('Failed to resize window via invoke', e);
+      }
+    };
+    resizeWindow();
+  }, []);
+
   const addMessageToList = useCallback((newMessage: ChatMessage) => {
     setMessages(prevMessages => {
       // 如果新訊息沒有 _id，為了避免去重邏輯錯誤，直接加入
@@ -133,7 +145,7 @@ export default function ChatPage() {
   const fetchAllUsers = async () => {
     try {
       setLoadingUsers(true);
-      const response = await fetch('http://10.16.60.36:3000/users');
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/users`);
       const result = await response.json();
       
       if (result.success) {
@@ -442,7 +454,12 @@ export default function ChatPage() {
       // 檢查用戶是否已登入
       const user = await authService.getCurrentUser();
       if (!user) {
-        window.location.href = '/login';
+        // 如果用戶在登入頁面，則導向聊天頁面
+        // 注意：這裡的 window.location 會使用瀏覽器原生的 history API
+        // 如果是在Tauri環境下，可能需要考慮使用Tauri的窗口管理API
+        if (window.location.pathname !== '/chat') {
+          window.location.href = '/chat';
+        }
         return;
       }
       setCurrentUser(user);
