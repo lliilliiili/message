@@ -1,0 +1,16 @@
+# Next.js
+.next/
+out/
+
+# Tauri Rust
+/target/
+
+# 打包產物（Windows EXE、MSI）
+*.exe
+*.msi
+
+# 常見雜項
+node_modules/
+dist/
+.DS_Store
+npm-debug.log*
