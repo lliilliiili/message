@@ -15,7 +15,7 @@
         "title": "Compeq Message",
         "width": 450,
         "height": 800,
-        "resizable": false,
+        "resizable": true,
         "fullscreen": false
       }
     ],
