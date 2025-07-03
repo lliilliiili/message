@@ -12,10 +12,25 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
 
   useEffect(() => {
     // 隱藏滾動條
     document.body.style.overflow = 'hidden';
+
+    const rememberedUser = localStorage.getItem('rememberedUser');
+    if (rememberedUser) {
+      try {
+        const { emailOrUsername: rememberedEmail, password: rememberedPassword } = JSON.parse(atob(rememberedUser));
+        setEmailOrUsername(rememberedEmail);
+        setPassword(rememberedPassword);
+        setRememberMe(true);
+      } catch (e) {
+        console.error("Failed to parse remembered user", e);
+        localStorage.removeItem('rememberedUser');
+      }
+    }
+
     return () => {
       // 組件卸載時恢復滾動條
       document.body.style.overflow = 'auto';
@@ -41,6 +56,14 @@ export default function LoginPage() {
 
       if (response.success) {
         console.log('登入成功:', response.data?.user);
+
+        // 根據 rememberMe 的狀態儲存或清除登入資訊
+        if (rememberMe) {
+          const credentials = { emailOrUsername, password };
+          localStorage.setItem('rememberedUser', btoa(JSON.stringify(credentials)));
+        } else {
+          localStorage.removeItem('rememberedUser');
+        }
 
         // 登入成功後，調整視窗大小並置中
         await expandToChatroomSize();
@@ -137,6 +160,23 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
+              </div>
+            </div>
+
+            {/* 記住我 & 忘記密碼 */}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center">
+                <input
+                  id="remember-me"
+                  name="remember-me"
+                  type="checkbox"
+                  className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                />
+                <label htmlFor="remember-me" className="ml-2 block text-md text-gray-900" style={{fontFamily: 'PingFang TC, PingFang SC, system-ui, -apple-system, sans-serif', fontWeight: 400}}>
+                  記住我
+                </label>
               </div>
             </div>
 
