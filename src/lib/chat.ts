@@ -12,8 +12,7 @@ export class ChatService {
       const currentUser = await authService.getCurrentUser();
       
       const response = await apiService.get<ApiResponse<any[]>>(
-        API_CONFIG.ENDPOINTS.CONVERSATIONS,
-        true // 需要認證
+        API_CONFIG.ENDPOINTS.CONVERSATIONS
       );
       
       // 檢查 API 回應格式
@@ -48,8 +47,7 @@ export class ChatService {
   static async getMessages(conversationId: string): Promise<ChatMessage[]> {
     try {
       const response = await apiService.get<ApiResponse<any[]>>(
-        API_CONFIG.ENDPOINTS.MESSAGES(conversationId),
-        true // 需要認證
+        API_CONFIG.ENDPOINTS.MESSAGES(conversationId)
       );
       
       // 檢查 API 回應格式
@@ -92,8 +90,7 @@ export class ChatService {
       
       const response = await apiService.post<ApiResponse<any>>(
         API_CONFIG.ENDPOINTS.ROOMS,
-        payload,
-        true //需要認證
+        payload
       );
 
       if (!response.success || !response.data) {

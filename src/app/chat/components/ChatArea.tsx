@@ -152,8 +152,8 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
             setHighlightedMessageId(null);
           }, 2000); // 2秒後移除高亮
         }
-        setShowMsgSearch(false); // 關閉搜尋
-        setMessageSearchQuery('');
+        // setShowMsgSearch(false); // 關閉搜尋
+        // setMessageSearchQuery('');
     };
 
     const applySkintone = (emoji: string, skinTone: string) => {
@@ -417,7 +417,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
                     if (message.isOwn) {
                         const showStatusIndicator = (message.original as any)?.pending || (message.original as any)?.error;
                         return (
-                            <div key={message.id} ref={messageRef} className="flex items-end gap-2 justify-end w-full">
+                            <div key={message.id} ref={messageRef} className={clsx("flex items-end gap-2 justify-end w-full transition-colors duration-1000 p-1 rounded-lg", { 'bg-blue-500/10': highlightedMessageId === message.id })}>
                                 <p className="text-xs text-[var(--color-text-secondary)] mb-1 flex-shrink-0">{message.timestamp}</p>
                                 <div className={clsx('max-w-xs lg:max-w-md px-4 py-2 rounded-lg shadow-sm bg-[var(--color-primary)] text-white', message.original?.pending && 'opacity-60')}>
                                     <p className="text-sm" style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{message.content}</p>
@@ -427,7 +427,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
                         );
                     }
                     return (
-                        <div key={message.id} ref={messageRef} className={clsx('flex items-start gap-3 w-full', { 'bg-blue-500/10': highlightedMessageId === message.id })}>
+                        <div key={message.id} ref={messageRef} className={clsx('flex items-start gap-3 w-full transition-colors duration-1000 p-1 rounded-lg', { 'bg-blue-500/10': highlightedMessageId === message.id })}>
                             <div className="w-8 h-8 flex-shrink-0 rounded-full overflow-hidden mt-1">{message.showSenderInfo && (<ChatAvatar contact={{ name: message.sender, avatar: message.original.senderProfilePicture, type: 'one-on-one' }} />)}</div>
                             <div className="flex flex-col flex-1">
                                 {message.showSenderInfo && selectedContactData?.type === 'group' && (<span className="text-sm font-medium text-[var(--color-text-secondary)] mb-1">{message.sender}</span>)}

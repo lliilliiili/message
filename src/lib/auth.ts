@@ -20,7 +20,8 @@ export class AuthService {
     try {
       const response = await apiService.post<ApiResponse<RegisterResponse>>(
         API_CONFIG.ENDPOINTS.REGISTER,
-        userData
+        userData,
+        false // 註冊不需要認證
       );
       
       // 如果註冊成功，保存 token
@@ -39,7 +40,8 @@ export class AuthService {
     try {
       const response = await apiService.post<ApiResponse<LoginResponse>>(
         API_CONFIG.ENDPOINTS.LOGIN,
-        credentials
+        credentials,
+        false // 登入不需要認證
       );
       
       // 如果登入成功，保存 token
@@ -57,8 +59,7 @@ export class AuthService {
   static async validateToken(): Promise<ApiResponse<{ valid: boolean; user: User }>> {
     try {
       const response = await apiService.get<ApiResponse<{ valid: boolean; user: User }>>(
-        API_CONFIG.ENDPOINTS.VALIDATE,
-        true // 需要認證
+        API_CONFIG.ENDPOINTS.VALIDATE
       );
       
       return response;
@@ -113,8 +114,7 @@ export class AuthService {
     try {
       const response = await apiService.post<ApiResponse<{ ticket: string }>>(
         API_CONFIG.ENDPOINTS.WS_TICKET,
-        {},
-        true // 需要認證
+        {}
       );
       
       return response;

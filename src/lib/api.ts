@@ -168,7 +168,7 @@ class ApiService {
   private async request<T>(
     endpoint: string,
     options: RequestInit = {},
-    requireAuth: boolean = false
+    requireAuth: boolean = true
   ): Promise<T> {
     const url = `${this.baseUrl}${endpoint}`;
     const config: RequestInit = {
@@ -198,12 +198,12 @@ class ApiService {
   }
 
   // GET 請求
-  async get<T>(endpoint: string, requireAuth: boolean = false): Promise<T> {
+  async get<T>(endpoint: string, requireAuth: boolean = true): Promise<T> {
     return this.request<T>(endpoint, { method: 'GET' }, requireAuth);
   }
 
   // POST 請求
-  async post<T>(endpoint: string, data?: any, requireAuth: boolean = false): Promise<T> {
+  async post<T>(endpoint: string, data?: any, requireAuth: boolean = true): Promise<T> {
     return this.request<T>(
       endpoint,
       {
@@ -215,7 +215,7 @@ class ApiService {
   }
 
   // PUT 請求
-  async put<T>(endpoint: string, data?: any, requireAuth: boolean = false): Promise<T> {
+  async put<T>(endpoint: string, data?: any, requireAuth: boolean = true): Promise<T> {
     return this.request<T>(
       endpoint,
       {
@@ -227,12 +227,12 @@ class ApiService {
   }
 
   // DELETE 請求
-  async delete<T>(endpoint: string, requireAuth: boolean = false): Promise<T> {
+  async delete<T>(endpoint: string, requireAuth: boolean = true): Promise<T> {
     return this.request<T>(endpoint, { method: 'DELETE' }, requireAuth);
   }
 
   // 檔案上傳請求
-  async uploadFile<T>(endpoint: string, formData: FormData, requireAuth: boolean = false): Promise<T> {
+  async uploadFile<T>(endpoint: string, formData: FormData, requireAuth: boolean = true): Promise<T> {
     const url = `${this.baseUrl}${endpoint}`;
     const headers: HeadersInit = {};
     
