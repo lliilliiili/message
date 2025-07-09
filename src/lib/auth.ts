@@ -20,8 +20,7 @@ export class AuthService {
     try {
       const response = await apiService.post<ApiResponse<RegisterResponse>>(
         API_CONFIG.ENDPOINTS.REGISTER,
-        userData,
-        false // 註冊不需要認證
+        userData
       );
       
       // 如果註冊成功，保存 token
@@ -40,8 +39,7 @@ export class AuthService {
     try {
       const response = await apiService.post<ApiResponse<LoginResponse>>(
         API_CONFIG.ENDPOINTS.LOGIN,
-        credentials,
-        false // 登入不需要認證
+        credentials
       );
       
       // 如果登入成功，保存 token
@@ -59,7 +57,8 @@ export class AuthService {
   static async validateToken(): Promise<ApiResponse<{ valid: boolean; user: User }>> {
     try {
       const response = await apiService.get<ApiResponse<{ valid: boolean; user: User }>>(
-        API_CONFIG.ENDPOINTS.VALIDATE
+        API_CONFIG.ENDPOINTS.VALIDATE,
+        true // 需要認證
       );
       
       return response;
@@ -78,7 +77,22 @@ export class AuthService {
   // 檢查是否已登入
   static isLoggedIn(): boolean {
     if (typeof window === 'undefined') return false;
-    return !!localStorage.getItem('auth_token');
+    const token = localStorage.getItem('auth_token');
+    console.log('🔍 檢查登入狀態 - token存在:', !!token);
+    if (token) {
+      console.log('🔍 當前token前10個字符:', token.substring(0, 10) + '...');
+    }
+    return !!token;
+  }
+
+  // 調試：獲取token狀態
+  static getTokenStatus(): { hasToken: boolean; tokenPreview?: string } {
+    if (typeof window === 'undefined') return { hasToken: false };
+    const token = localStorage.getItem('auth_token');
+    return {
+      hasToken: !!token,
+      tokenPreview: token ? token.substring(0, 20) + '...' : undefined
+    };
   }
 
   // 獲取當前用戶資訊
@@ -114,7 +128,8 @@ export class AuthService {
     try {
       const response = await apiService.post<ApiResponse<{ ticket: string }>>(
         API_CONFIG.ENDPOINTS.WS_TICKET,
-        {}
+        {},
+        true // 需要認證
       );
       
       return response;
