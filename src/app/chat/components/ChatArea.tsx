@@ -105,6 +105,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
     const msgSearchInputRef = useRef<HTMLInputElement>(null);
     const emojiPickerRef = useRef<HTMLDivElement>(null);
     const messageRefs = useRef(new Map());
+    const highlightTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
     const selectedContactData = conversations.find(c => c._id === selectedContact) ? 
         // A bit of mapping to fit the DisplayContact shape needed by getConversationDisplayName
@@ -144,17 +145,29 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
 
 
     const handleSearchResultClick = (messageId: string) => {
+        if (highlightTimeoutRef.current) {
+            clearTimeout(highlightTimeoutRef.current);
+        }
         const messageElement = messageRefs.current.get(messageId);
         if (messageElement) {
           messageElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
           setHighlightedMessageId(messageId);
-          setTimeout(() => {
+          highlightTimeoutRef.current = setTimeout(() => {
             setHighlightedMessageId(null);
+            highlightTimeoutRef.current = null;
           }, 2000); // 2秒後移除高亮
         }
-        // setShowMsgSearch(false); // 關閉搜尋
-        // setMessageSearchQuery('');
     };
+
+    const handleCloseSearch = () => {
+        setShowMsgSearch(false);
+        setMessageSearchQuery('');
+        setHighlightedMessageId(null);
+        if (highlightTimeoutRef.current) {
+            clearTimeout(highlightTimeoutRef.current);
+            highlightTimeoutRef.current = null;
+        }
+    }
 
     const applySkintone = (emoji: string, skinTone: string) => {
         if (!skinTone || !skinToneEmojis.includes(emoji)) {
@@ -383,8 +396,11 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
                 {showMsgSearch && (
                   <div className="absolute top-full left-0 right-0 bg-[var(--color-surface)] border-b border-[var(--color-border-hover)] p-2 shadow-md z-10">
                     <div className="relative">
-                      <input ref={msgSearchInputRef} type="text" value={messageSearchQuery} onChange={(e) => setMessageSearchQuery(e.target.value)} placeholder="搜尋訊息..." className="w-full bg-[var(--color-bg-main)] border border-[var(--color-border-hover)] rounded-lg py-2 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]" />
+                      <input ref={msgSearchInputRef} type="text" value={messageSearchQuery} onChange={(e) => setMessageSearchQuery(e.target.value)} placeholder="搜尋訊息..." className="w-full bg-[var(--color-bg-main)] border border-[var(--color-border-hover)] rounded-lg py-2 pl-10 pr-10 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]" />
                       <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-[var(--color-text-secondary)]" />
+                      <button onClick={handleCloseSearch} className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors rounded-full">
+                        <XMarkIcon className="h-5 w-5" />
+                      </button>
                     </div>
                     {messageSearchQuery && messageSearchResults.length > 0 && (
                       <div className="mt-2 max-h-60 overflow-y-auto scrollbar-hide">
@@ -417,7 +433,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
                     if (message.isOwn) {
                         const showStatusIndicator = (message.original as any)?.pending || (message.original as any)?.error;
                         return (
-                            <div key={message.id} ref={messageRef} className={clsx("flex items-end gap-2 justify-end w-full transition-colors duration-1000 p-1 rounded-lg", { 'bg-blue-500/10': highlightedMessageId === message.id })}>
+                            <div key={message.id} ref={messageRef} className={clsx('flex items-end gap-2 justify-end w-full', { 'bg-blue-500/10': highlightedMessageId === message.id })}>
                                 <p className="text-xs text-[var(--color-text-secondary)] mb-1 flex-shrink-0">{message.timestamp}</p>
                                 <div className={clsx('max-w-xs lg:max-w-md px-4 py-2 rounded-lg shadow-sm bg-[var(--color-primary)] text-white', message.original?.pending && 'opacity-60')}>
                                     <p className="text-sm" style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{message.content}</p>
@@ -427,7 +443,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
                         );
                     }
                     return (
-                        <div key={message.id} ref={messageRef} className={clsx('flex items-start gap-3 w-full transition-colors duration-1000 p-1 rounded-lg', { 'bg-blue-500/10': highlightedMessageId === message.id })}>
+                        <div key={message.id} ref={messageRef} className={clsx('flex items-start gap-3 w-full', { 'bg-blue-500/10': highlightedMessageId === message.id })}>
                             <div className="w-8 h-8 flex-shrink-0 rounded-full overflow-hidden mt-1">{message.showSenderInfo && (<ChatAvatar contact={{ name: message.sender, avatar: message.original.senderProfilePicture, type: 'one-on-one' }} />)}</div>
                             <div className="flex flex-col flex-1">
                                 {message.showSenderInfo && selectedContactData?.type === 'group' && (<span className="text-sm font-medium text-[var(--color-text-secondary)] mb-1">{message.sender}</span>)}

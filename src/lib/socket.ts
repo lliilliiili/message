@@ -68,7 +68,7 @@ export class SocketService {
       
       const wsUrl = process.env.NEXT_PUBLIC_WS_URL || 'ws://10.16.60.36:3001';
 
-      console.log(`[Debug] Socket 選項: 直接連接 ${wsUrl}，使用 ws_ticket 認證`);
+      console.log(`[Debug] Socket 選項: 直接連接 ${wsUrl}，使用 auth.token 認證`);
       
       // 🔍 啟用 socket.io-client 低階除錯（可在 DevTools Console 看到詳細 frame）
       if (typeof window !== 'undefined') {
@@ -80,8 +80,8 @@ export class SocketService {
       this.socket = io(wsUrl, {
         //path: '/chat',  // ← 如果後端使用 io.of('/chat') namespace，保留此行
         transports: ['websocket'],
-        query: {
-          ticket: finalTicket
+        auth: {
+          token: finalTicket
         }
       });
 
@@ -95,7 +95,7 @@ export class SocketService {
       this.socket.on('disconnect', (reason: string) => {
         console.warn('❌ Socket 連接斷開 - 原因:', reason, '- socket.id:', this.socket?.id);
         if (reason === 'io server disconnect') {
-          console.error('🚨 伺服器主動斷線！這通常表示：\n1. 認證欄位名稱錯誤（token vs ws_ticket）\n2. 票證過期或一次性票證重複使用\n3. 握手後 middleware 權限驗證失敗');
+          console.error('🚨 伺服器主動斷線！這通常表示：\n1. 認證票證無效或過期\n2. auth認證失敗\n3. 握手後權限驗證失敗');
         }
         this.isConnected = false;
         this.handleReconnect();
@@ -191,11 +191,10 @@ export class SocketService {
     
     console.log(`[Socket] 加入房間: ${roomId}`);
     
-    // 🔍 調試用：暫時註解下面的 emit 來測試是否為 joinRoom 導致斷線
-    // 如果註解後不再斷線，則確定是房間權限問題
+    // 🔍 使用新的事件格式：傳遞對象而非字符串
     this.socket.emit(
       'joinRoom', 
-      roomId, 
+      { conversationId: roomId },
       (resp: { success?: boolean; error?: string }) => {
         console.log('[ack] joinRoom:', resp);
         if (!resp?.success) {
@@ -203,9 +202,6 @@ export class SocketService {
         }
       }
     );
-    
-    // 🔍 如果要測試純連線（不進房），請註解上面的 emit 並取消註解下面這行：
-    // console.log('[Debug] joinRoom 已暫時禁用，僅保持連線');
   }
 
   // 離開聊天室
@@ -214,7 +210,7 @@ export class SocketService {
       throw new Error('Socket 未連接');
     }
     
-    this.socket.emit('leaveRoom', roomId);
+    this.socket.emit('leaveRoom', { conversationId: roomId });
   }
 
   // 發送訊息

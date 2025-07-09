@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import { invoke } from '@tauri-apps/api/core';
 import { PaperClipIcon, PaperAirplaneIcon, MagnifyingGlassIcon, XMarkIcon, PhoneIcon, VideoCameraIcon, UserGroupIcon, ArrowLeftIcon, ChatBubbleLeftIcon, ClipboardDocumentIcon, CheckIcon } from '@heroicons/react/24/outline';
 import { SidebarDemo } from '@/components/SideBarAndSetting/sidebar';
 import { chatService } from '@/lib/chat';
@@ -18,6 +17,7 @@ import { getUserId } from '@/utils/getUserId';
 import { getConversationDisplayName } from '@/utils/getConversationDisplayName';
 import { ChatSidebar } from './components/ChatSidebar';
 import { ChatArea } from './components/ChatArea';
+import { userService } from '@/lib/users';
 
 // This is a shared type, ideally it would be in a types file.
 export interface DisplayContact {
@@ -99,9 +99,17 @@ export default function ChatPage() {
   useEffect(() => {
     const resizeWindow = async () => {
       try {
-        await invoke('resize_and_center_window', { width: 1200, height: 800 });
+        // 檢查是否在 Tauri 環境中並動態導入 Tauri API
+        if (typeof window !== 'undefined' && (window as any).__TAURI__) {
+          const { invoke } = await import('@tauri-apps/api/core');
+          await invoke('resize_and_center_window', { width: 1200, height: 800 });
+          console.log('✅ 窗口大小已調整為 1200x800');
+        } else {
+          console.log('🌐 瀏覽器環境，跳過窗口大小調整');
+        }
       } catch (e) {
-        console.error('Failed to resize window via invoke', e);
+        console.warn('⚠️ 無法調整窗口大小:', e);
+        // 在瀏覽器環境中這是正常的，不需要拋出錯誤
       }
     };
     resizeWindow();
@@ -145,16 +153,18 @@ export default function ChatPage() {
   const fetchAllUsers = async () => {
     try {
       setLoadingUsers(true);
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/users`);
-      const result = await response.json();
-      
-      if (result.success) {
-        setAllUsers(result.data || []);
-      } else {
-        console.error('獲取用戶列表失敗:', result.message);
-      }
+      const users = await userService.getAllUsers();
+      setAllUsers(users || []);
     } catch (error) {
       console.error('獲取用戶列表錯誤:', error);
+      // 如果是認證錯誤，顯示提示並可能需要重新登入
+      if (error instanceof Error && error.message.includes('登入')) {
+        setError(error.message);
+        // 可以考慮在這裡重定向到登入頁面
+        setTimeout(() => {
+          window.location.href = '/login';
+        }, 2000);
+      }
     } finally {
       setLoadingUsers(false);
     }
@@ -227,6 +237,38 @@ export default function ChatPage() {
       socketService.removeAllListeners();
       socketService.disconnect();
     };
+  }, []);
+
+  // 初始化檢查認證狀態
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const tokenStatus = authService.getTokenStatus();
+        console.log('🔍 Token狀態檢查:', tokenStatus);
+        
+        if (!tokenStatus.hasToken) {
+          console.warn('⚠️ 沒有找到認證token，重定向到登入頁面');
+          window.location.href = '/login';
+          return;
+        }
+        
+        // 嘗試驗證token是否有效
+        const user = await authService.getCurrentUser();
+        if (!user) {
+          console.warn('⚠️ Token無效，重定向到登入頁面');
+          window.location.href = '/login';
+          return;
+        }
+        
+        console.log('✅ 認證檢查通過，當前用戶:', user.username);
+        setCurrentUser(user);
+      } catch (error) {
+        console.error('❌ 認證檢查失敗:', error);
+        window.location.href = '/login';
+      }
+    };
+    
+    checkAuth();
   }, []);
 
   // 當選擇的對話改變時載入訊息
