@@ -154,9 +154,16 @@ export default function ChatPage() {
     try {
       setLoadingUsers(true);
       const users = await userService.getAllUsers();
-      setAllUsers(users || []);
+      // 關鍵修復：嚴格檢查回傳值是否為陣列
+      if (Array.isArray(users)) {
+        setAllUsers(users);
+      } else {
+        console.warn('fetchAllUsers API did not return an array. Response:', users);
+        setAllUsers([]); // 強制設為空陣列以避免崩潰
+      }
     } catch (error) {
       console.error('獲取用戶列表錯誤:', error);
+      setAllUsers([]); // 發生錯誤時也確保是空陣列
       // 如果是認證錯誤，顯示提示並可能需要重新登入
       if (error instanceof Error && error.message.includes('登入')) {
         setError(error.message);
@@ -994,18 +1001,6 @@ export default function ChatPage() {
     setUserSearchQuery('');
   };
 
-  // 過濾用戶列表
-  const filteredUsers = useMemo(() => {
-    if (!userSearchQuery.trim()) return allUsers;
-    
-    const query = userSearchQuery.toLowerCase();
-    return allUsers.filter(user => 
-      user.username.toLowerCase().includes(query) ||
-      user.name?.toLowerCase().includes(query) ||
-      user.email.toLowerCase().includes(query)
-    );
-  }, [allUsers, userSearchQuery]);
-
   // 自動調整 textarea 高度
   const handleTextareaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setNewMessage(e.target.value);
@@ -1147,7 +1142,6 @@ export default function ChatPage() {
           selectedUsers={selectedUsers}
           allUsers={allUsers}
           loadingUsers={loadingUsers}
-          filteredUsers={filteredUsers}
           currentUser={currentUser}
           handleUserSelect={handleUserSelect}
           handleCreateGroup={handleCreateGroup}
@@ -1161,8 +1155,8 @@ export default function ChatPage() {
           resetPrivateChatForm={resetPrivateChatForm}
           userSearchQuery={userSearchQuery}
           setUserSearchQuery={setUserSearchQuery}
+          allUsers={allUsers}
           loadingUsers={loadingUsers}
-          filteredUsers={filteredUsers}
           currentUser={currentUser}
           handleStartPrivateChat={handleStartPrivateChat}
         />

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { XMarkIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { User } from '@/lib/api';
 import { getUserId } from '@/utils/getUserId';
@@ -9,7 +9,7 @@ interface PrivateChatModalProps {
   userSearchQuery: string;
   setUserSearchQuery: (query: string) => void;
   loadingUsers: boolean;
-  filteredUsers: User[];
+  allUsers: User[];
   currentUser: User | null;
   handleStartPrivateChat: (userId: string) => void;
 }
@@ -20,10 +20,20 @@ export const PrivateChatModal: React.FC<PrivateChatModalProps> = ({
   userSearchQuery,
   setUserSearchQuery,
   loadingUsers,
-  filteredUsers,
+  allUsers,
   currentUser,
   handleStartPrivateChat,
 }) => {
+  const filteredUsers = useMemo(() => {
+    if (!userSearchQuery) {
+      return allUsers;
+    }
+    return allUsers.filter(user =>
+      user.username.toLowerCase().includes(userSearchQuery.toLowerCase()) ||
+      (user.name && user.name.toLowerCase().includes(userSearchQuery.toLowerCase()))
+    );
+  }, [allUsers, userSearchQuery]);
+
   return (
     <div className="fixed inset-0 flex items-center justify-center z-50" style={{backgroundColor: 'rgba(0, 0, 0, 0.1)'}}>
       <div className="bg-white rounded-lg shadow-xl w-full max-w-md mx-4 max-h-[80vh] flex flex-col">

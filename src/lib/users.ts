@@ -1,6 +1,6 @@
 // 用戶相關 API 服務
 
-import { apiService, API_CONFIG, User } from './api';
+import { apiService, API_CONFIG, User, ApiResponse } from './api';
 import { authService } from './auth';
 
 // 用戶服務類別
@@ -18,11 +18,12 @@ export class UserService {
       // 檢查登入狀態
       this.checkAuthStatus();
       
-      const response = await apiService.get<User[]>(
+      const response = await apiService.get<ApiResponse<User[]>>(
         API_CONFIG.ENDPOINTS.USERS,
         true // 需要認證
       );
-      return response;
+      // API 回應將使用者陣列包裝在 data 屬性中，這裡直接回傳 data
+      return response.data || [];
     } catch (error) {
       // 如果是401錯誤，清除token並提示重新登入
       if (error instanceof Error && error.message.includes('401')) {
