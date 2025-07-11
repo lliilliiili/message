@@ -485,12 +485,15 @@ export default function ChatPage() {
       return; // 處理完通知後結束
     }
   
-    // 如果訊息屬於當前對話
-    if ((realMessage as any).tempId && realMessage.senderId === getUserId(currentUser)) {
-      patchPendingMessage(realMessage as any);
-    } else {
+    // 如果訊息屬於當前對話，根據發送者進行處理
+    if (realMessage.senderId !== getUserId(currentUser)) {
+      // 來自其他用戶的訊息：直接加入列表
       addMessageToList(realMessage as any);
+    } else if ((realMessage as any).tempId) {
+      // 來自當前用戶，並且是包含 tempId 的確認訊息：更新對應的 pending 訊息
+      patchPendingMessage(realMessage as any);
     }
+    // 如果是來自當前用戶的一般廣播訊息（沒有 tempId），則忽略，避免重複顯示
 
     setLastMessage(null); // 清空訊息，準備接收下一則
   }, [lastMessage, currentUser, selectedContact, conversations, patchPendingMessage, updateConversationsWithNewMessage, addMessageToList]);
