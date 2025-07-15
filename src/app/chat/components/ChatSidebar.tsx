@@ -54,6 +54,7 @@ interface DisplayContact {
 
 interface ChatSidebarProps {
   currentUser: User | null;
+  socketConnected: boolean;
   conversations: Conversation[];
   getDisplayContacts: () => DisplayContact[];
   filteredContacts: DisplayContact[];
@@ -73,6 +74,7 @@ interface ChatSidebarProps {
 
 export const ChatSidebar: React.FC<ChatSidebarProps> = ({
   currentUser,
+  socketConnected,
   filteredContacts,
   selectedContact,
   setSelectedContact,
