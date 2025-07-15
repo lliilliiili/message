@@ -371,7 +371,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
     return (
         <div className="flex-1 flex flex-col bg-[var(--color-bg-main)]">
             {/* Chat Header */}
-            <div className="relative bg-[var(--color-surface)] border-b border-[var(--color-border-hover)] p-4">
+            <div className="relative bg-[var(--color-surface)] border-b-2 border-[var(--color-border-strong)] p-4">
               <div className="flex items-center justify-between w-full">
                 <div 
                   className={clsx("flex items-center space-x-3", selectedContactData?.type === 'group' && "cursor-pointer")}

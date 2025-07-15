@@ -71,6 +71,7 @@
   --color-text-primary: #2D3748; /* 深板岩灰 */
   --color-text-secondary: #718096; /* 岩石灰 */
   --color-border-hover: #EBF4FF; /* 薄霧藍 */
+  --color-border-strong: #D1D5DB; /* 鐵灰色 */
 
   /* 應用程式顏色 */
   --color-background: var(--color-bg-main);

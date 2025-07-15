@@ -48,14 +48,12 @@ interface DisplayContact {
   lastMessage: string;
   lastMessageSender?: string;
   timestamp: string;
-  isOnline: boolean;
   type: 'one-on-one' | 'group';
   participants: Conversation['participants'];
 }
 
 interface ChatSidebarProps {
   currentUser: User | null;
-  socketConnected: boolean;
   conversations: Conversation[];
   getDisplayContacts: () => DisplayContact[];
   filteredContacts: DisplayContact[];
@@ -75,7 +73,6 @@ interface ChatSidebarProps {
 
 export const ChatSidebar: React.FC<ChatSidebarProps> = ({
   currentUser,
-  socketConnected,
   filteredContacts,
   selectedContact,
   setSelectedContact,
@@ -93,25 +90,21 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   return (
-    <div className="w-80 bg-[var(--color-surface)] border-r border-[var(--color-border-hover)] flex flex-col">
+    <div className="w-80 bg-[var(--color-surface)] border-r-2 border-[var(--color-border-strong)] flex flex-col">
       {/* 用戶資料 */}
-      <div className="p-4 border-b border-[var(--color-border-hover)] bg-[var(--color-bg-main)]">
+      <div className="p-4 border-b-2 border-[var(--color-border-strong)] bg-[var(--color-bg-main)]">
         <div className="flex items-center space-x-3">
           <div className="w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold text-lg overflow-hidden">
             <ChatAvatar contact={{ name: currentUser?.username, avatar: currentUser?.profilePicture }} />
           </div>
           <div>
             <h3 className="font-semibold text-gray-900">{currentUser?.username || '訪客'}</h3>
-            <p className="text-sm text-green-600 flex items-center">
-              <span className="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
-              {socketConnected ? '在線' : '離線'}
-            </p>
           </div>
         </div>
       </div>
 
       {/* 聊天室標題 */}
-      <div className="p-4 border-b border-[var(--color-border-hover)] bg-[var(--color-bg-main)]">
+      <div className="p-4 border-b-2 border-[var(--color-border-strong)] bg-[var(--color-bg-main)]">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold text-gray-900">聊天室</h2>
           <div className="flex items-center space-x-2">
@@ -165,7 +158,7 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
 
       {/* 搜尋框 - 條件顯示 */}
       {showSearchInput && (
-        <div className="p-4 border-b border-[var(--color-border-hover)] bg-[var(--color-bg-main)]">
+        <div className="p-4 border-b-2 border-[var(--color-border-strong)] bg-[var(--color-bg-main)]">
           <div className="relative">
             <input
               ref={searchInputRef}
@@ -196,9 +189,6 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
                   <div className="w-12 h-12 rounded-full">
                     <ChatAvatar contact={contact} />
                   </div>
-                  {contact.isOnline && (
-                    <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></div>
-                  )}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between mb-1">
